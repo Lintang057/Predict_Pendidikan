@@ -1,41 +1,463 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EduPredict | Student Placement</title>
-<style>
-:root{--navy:#132b4a;--blue:#2563eb;--bg:#f5f8fc;--text:#182338;--muted:#6b7890}
-*{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--text)}
-.hero{background:linear-gradient(120deg,#102a43,#174b72 65%,#257a89);color:white;padding:36px 5vw 52px}
-.top{max-width:1100px;margin:auto;display:flex;justify-content:space-between}.brand{font-weight:800;font-size:22px}.tag{border:1px solid #ffffff55;border-radius:99px;padding:7px 12px;font-size:12px}
-.hero h1,.hero p{max-width:1100px;margin-left:auto;margin-right:auto}.hero h1{font-size:clamp(28px,4vw,42px);margin-top:35px;margin-bottom:10px}.hero p{color:#d9e8f5;line-height:1.7}
-.wrap{max-width:1100px;margin:-26px auto 50px;padding:0 20px;display:grid;grid-template-columns:1.35fr .85fr;gap:20px}
-.card{background:white;border:1px solid #e8edf4;border-radius:18px;padding:25px;box-shadow:0 12px 35px #193b5a12}.card h2{margin:0 0 6px;font-size:21px}.sub{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}.field input,.field select{width:100%;padding:11px;border:1px solid #dbe3ed;border-radius:10px;background:#fbfdff;font:inherit}
-.full{grid-column:1/-1}.btn{width:100%;padding:14px;border:0;border-radius:11px;background:var(--blue);color:white;font-weight:700;font-size:15px;cursor:pointer;margin-top:10px}
-.result{height:max-content;position:sticky;top:18px}.pill{background:#edf4ff;color:#2856a6;padding:7px 10px;border-radius:99px;font-size:12px;font-weight:700}
-.circle{width:155px;height:155px;border-radius:50%;margin:25px auto;display:grid;place-items:center;background:conic-gradient(var(--blue) 0deg,#e8edf4 0deg);position:relative}.circle:before{content:"";position:absolute;inset:12px;background:white;border-radius:50%}.circle div{position:relative;text-align:center}.percent{font-size:38px;font-weight:800}.small{font-size:12px;color:var(--muted)}.category{text-align:center;font-weight:750;margin-bottom:18px}.tips{background:#f7faff;border-radius:12px;padding:15px}.tips h3{font-size:14px;margin:0 0 9px}.tips ul{margin:0;padding-left:18px;color:#506078;font-size:13px;line-height:1.65}.note{font-size:11px;color:#8792a4;line-height:1.55;margin-top:16px}.status{text-align:center;font-size:12px;color:var(--muted);margin-top:10px}
-@media(max-width:800px){.wrap{grid-template-columns:1fr}.result{position:static}}@media(max-width:480px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.tag{display:none}}
-</style></head><body>
-<header class="hero"><div class="top"><div class="brand">✦ EduPredict</div><div class="tag">EDUCATION · CAREER INSIGHT</div></div>
-<h1>Kenali peluangmu<br>menuju dunia kerja.</h1><p>Estimasi placement berdasarkan data akademik dan pengalaman kerja. Gunakan hasil sebagai bahan evaluasi dan pengembangan diri.</p></header>
-<main class="wrap"><section class="card"><h2>Profil kandidat</h2><div class="sub">Isi nilai berdasarkan data akademik yang tersedia pada dataset.</div>
-<form id="form"><div class="grid">
-<div class="field"><label>Nilai SSC / SMA awal (0–100)</label><input name="ssc_p" type="number" min="0" max="100" value="80" required></div>
-<div class="field"><label>Nilai HSC / SMA akhir (0–100)</label><input name="hsc_p" type="number" min="0" max="100" value="80" required></div>
-<div class="field"><label>Nilai degree / sarjana (0–100)</label><input name="degree_p" type="number" min="0" max="100" value="75" required></div>
-<div class="field"><label>Pengalaman kerja</label><select name="workex"><option value="Yes">Ada</option><option value="No">Belum</option></select></div>
-<div class="field"><label>Skor tes (0–100)</label><input name="etest_p" type="number" min="0" max="100" value="75" required></div>
-<div class="field"><label>Nilai MBA / manajemen (0–100)</label><input name="mba_p" type="number" min="0" max="100" value="70" required></div>
-<div class="field"><label>Spesialisasi</label><select name="specialisation"><option value="Mkt&Fin">Marketing & Finance</option><option value="Mkt&HR">Marketing & HR</option></select></div>
-<div class="field"><label>Jenis degree</label><select name="degree_t"><option value="Sci&Tech">Science & Technology</option><option value="Comm&Mgmt">Commerce & Management</option><option value="Others">Others</option></select></div>
-<div class="field full"><label>Jurusan HSC</label><select name="hsc_s"><option value="Science">Science</option><option value="Commerce">Commerce</option><option value="Arts">Arts</option></select></div>
-<div class="field full"><button class="btn" type="submit">Prediksi placement →</button></div>
-</div></form><div class="status" id="status">Model harus dilatih sebelum prediksi.</div></section>
-<aside class="card result"><h2>Hasil prediksi</h2><div class="sub">Probabilitas model berdasarkan data pelatihan.</div>
-<div class="circle" id="circle"><div><div class="percent" id="percent">—%</div><div class="small">placement score</div></div></div><div class="category" id="category">Menunggu analisis</div>
-<div class="tips"><h3>Rekomendasi</h3><ul id="tips"><li>Isi profil lalu lakukan prediksi.</li></ul></div>
-<div class="note">Dataset berisi 215 kandidat dari konteks campus recruitment. Hasil bukan jaminan diterima kerja dan tidak menggambarkan seluruh perusahaan atau pasar kerja Indonesia.</div></aside></main>
-<script>
-const form=document.getElementById('form'),statusEl=document.getElementById('status');
-form.addEventListener('submit',async e=>{e.preventDefault();statusEl.textContent='Menghitung prediksi…';const fd=new FormData(form),data={};for(const [k,v] of fd.entries())data[k]=['workex','specialisation','degree_t','hsc_s'].includes(k)?v:Number(v);
-try{const r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const o=await r.json();if(!r.ok)throw new Error(o.detail||'Prediksi gagal');let p=o.probability;document.getElementById('percent').textContent=p+'%';document.getElementById('circle').style.background=`conic-gradient(#2563eb ${p*3.6}deg,#e8edf4 0deg)`;document.getElementById('category').textContent=o.category;document.getElementById('tips').innerHTML=o.tips.map(t=>`<li>${t}</li>`).join('');statusEl.textContent='Prediksi selesai.'}catch(err){statusEl.textContent=err.message+' — jalankan training terlebih dahulu.'}});
-</script></body></html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPredict | Student Placement</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --navy: #132b4a;
+            --blue: #2563eb;
+            --bg: #eef2f9;
+            --text: #182338;
+            --muted: #6b7890;
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: rgba(255, 255, 255, 0.9);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --border: rgba(255, 255, 255, 0.1);
+            --navy: #1e293b;
+        }
+
+        * { box-sizing: border-box; transition: background-color 0.3s, color 0.3s, border-color 0.3s; }
+        
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .liquid-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; background: var(--bg); }
+        .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.6; animation: float 10s infinite ease-in-out alternate; }
+        .blob-1 { top: -10%; left: -10%; width: 50vw; height: 50vw; background: rgba(37, 99, 235, 0.4); animation-delay: 0s; }
+        .blob-2 { bottom: -10%; right: -10%; width: 40vw; height: 40vw; background: rgba(124, 58, 237, 0.4); animation-delay: -3s; }
+        .blob-3 { top: 40%; left: 40%; width: 30vw; height: 30vw; background: rgba(16, 185, 129, 0.3); animation-delay: -6s; }
+        @keyframes float { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(30px, -50px) scale(1.1); } 100% { transform: translate(-20px, 20px) scale(0.9); } }
+
+        .theme-toggle { background: rgba(255, 255, 255, 0.2); border: 1px solid #ffffff55; color: white; padding: 8px 15px; border-radius: 99px; cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 5px; transition: all 0.2s; backdrop-filter: blur(5px); }
+        .theme-toggle:hover { background: rgba(255, 255, 255, 0.3); }
+        .hero { background: linear-gradient(135deg, #102a43, #174b72 60%, #257a89); color: white; padding: 36px 5vw 52px; position: relative; overflow: hidden; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .top { max-width: 1100px; margin: auto; display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
+        .brand { font-weight: 800; font-size: 22px; }
+        .hero h1, .hero p { max-width: 1100px; margin-left: auto; margin-right: auto; position: relative; z-index: 2; }
+        .hero h1 { font-size: clamp(28px, 4vw, 42px); margin-top: 35px; margin-bottom: 10px; }
+        .hero p { color: #d9e8f5; line-height: 1.7; }
+        
+        .wrap { max-width: 1100px; margin: -26px auto 50px; padding: 0 20px; display: grid; grid-template-columns: 1.35fr .85fr; gap: 20px; position: relative; z-index: 3; }
+        .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 24px; padding: 25px; box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease, border-color 0.3s; }
+        .card:hover { transform: translateY(-8px) scale(1.01); box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15); border-color: rgba(255,255,255,1); }
+        .card h2 { margin: 0 0 6px; font-size: 21px; }
+        .sub { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+        
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .field { position: relative; }
+        .field label { display: flex; align-items: center; font-size: 13px; font-weight: 650; margin-bottom: 7px; gap: 5px; }
+        .tooltip-icon { display: inline-flex; justify-content: center; align-items: center; width: 16px; height: 16px; background: rgba(37, 99, 235, 0.2); color: var(--blue); border-radius: 50%; font-size: 10px; font-weight: bold; cursor: help; position: relative; }
+        .tooltip-icon:hover::after { content: attr(data-tooltip); position: absolute; bottom: 130%; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 6px 10px; border-radius: 6px; font-size: 11px; white-space: nowrap; z-index: 10; box-shadow: 0 4px 10px rgba(0,0,0,0.2); font-weight: normal; }
+        
+        .field input, .field select { width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.5); color: var(--text); font: inherit; transition: all 0.2s; }
+        [data-theme="dark"] .field input, [data-theme="dark"] .field select { background: rgba(0,0,0,0.2); }
+        .field input:focus, .field select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); background: rgba(255,255,255,0.8); }
+
+        input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; background: rgba(0,0,0,0.1); border-radius: 5px; outline: none; padding: 0; }
+        [data-theme="dark"] input[type="range"] { background: rgba(255,255,255,0.1); }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--blue); cursor: pointer; transition: transform 0.1s; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        .slider-value { font-size: 12px; color: var(--blue); font-weight: bold; margin-left: auto; }
+
+        .full { grid-column: 1 / -1; }
+        .btn-group { display: flex; gap: 10px; margin-top: 10px; }
+        .btn { flex: 1; padding: 14px; border: 0; border-radius: 11px; background: var(--blue); color: white; font-weight: 700; font-size: 15px; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); }
+        .btn:hover:not(:disabled) { background: #1d4ed8; transform: translateY(-2px); box-shadow: 0 8px 25px rgba(37, 99, 235, 0.5); }
+        .btn:disabled { background: #93c5fd; cursor: not-allowed; }
+        .btn-outline { background: transparent; color: var(--muted); border: 1px solid var(--border); box-shadow: none; }
+        .btn-outline:hover:not(:disabled) { background: rgba(0,0,0,0.05); color: var(--text); box-shadow: none; }
+        .btn-download { background: var(--success); margin-top: 15px; display: none; }
+        .btn-download:hover:not(:disabled) { background: #059669; }
+        
+        .loading-dots::after { content: ''; animation: dots 1.5s steps(4, end) infinite; }
+        @keyframes dots { 0%, 20% { content: ''; } 40% { content: '.'; } 60% { content: '..' } 80%, 100% { content: '...' } }
+
+        .result { height: max-content; position: sticky; top: 18px; transition: opacity 0.4s ease; }
+        .result.fade-out { opacity: 0; }
+        .circle { width: 155px; height: 155px; border-radius: 50%; margin: 25px auto; display: grid; place-items: center; background: conic-gradient(var(--blue) 0deg, rgba(0,0,0,0.05) 0deg); position: relative; transition: background 1s ease-out, transform 0.3s; box-shadow: inset 0 0 20px rgba(0,0,0,0.05), 0 10px 20px rgba(37,99,235,0.2); }
+        .circle:before { content: ""; position: absolute; inset: 12px; background: var(--card-bg); backdrop-filter: blur(10px); border-radius: 50%; box-shadow: inset 0 0 10px rgba(255,255,255,0.5); }
+        .circle div { position: relative; text-align: center; }
+        .percent { font-size: 38px; font-weight: 800; transition: color 0.3s; }
+        .small { font-size: 12px; color: var(--muted); }
+        .category { text-align: center; font-weight: 750; margin-bottom: 18px; font-size: 18px; transition: color 0.3s; }
+        .chart-container { width: 100%; height: 200px; margin-bottom: 20px; display: none; }
+        .tips { background: rgba(37, 99, 235, 0.08); border-radius: 12px; padding: 15px; border: 1px solid rgba(37, 99, 235, 0.2); }
+        .tips h3 { font-size: 14px; margin: 0 0 9px; }
+        .tips ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.65; }
+        .note { font-size: 11px; color: var(--muted); line-height: 1.55; margin-top: 16px; }
+        .status { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+        @media (hover: none) { .card:active { transform: scale(0.98); box-shadow: 0 5px 15px rgba(0,0,0,0.1); } }
+        @media(max-width: 800px) { .wrap { grid-template-columns: 1fr; } .result { position: static; } }
+        @media(max-width: 480px) { .grid { grid-template-columns: 1fr; } .full { grid-column: auto; } .theme-toggle span { display: none; } .btn-group { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <div class="liquid-bg"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+
+    <header class="hero">
+        <div class="top">
+            <div class="brand">✦ EduPredict</div>
+            <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">
+                <span id="themeIcon">🌙</span> <span id="themeText">Dark Mode</span>
+            </button>
+        </div>
+        <h1>Kenali peluangmu<br>menuju dunia kerja.</h1>
+        <p>Estimasi placement berdasarkan data akademik dan pengalaman kerja.</p>
+    </header>
+
+    <main class="wrap">
+        <section class="card">
+            <h2>Profil kandidat</h2>
+            <div class="sub">Isi form di bawah lalu tekan tombol prediksi untuk melihat hasilnya.</div>
+            
+            <form id="form">
+                <div class="grid">
+                    <div class="field">
+                        <label>Nilai SSC / SMA awal 
+                            <span class="tooltip-icon" data-tooltip="Secondary School Certificate (Rapor SMA awal)">?</span>
+                            <span class="slider-value" id="val-ssc">80</span>
+                        </label>
+                        <!-- triggerRealTime() DIHAPUS -->
+                        <input name="ssc_p" type="range" min="0" max="100" value="80" oninput="document.getElementById('val-ssc').innerText=this.value">
+                    </div>
+                    <div class="field">
+                        <label>Nilai HSC / SMA akhir 
+                            <span class="tooltip-icon" data-tooltip="Higher Secondary Certificate (Rapor SMA akhir)">?</span>
+                            <span class="slider-value" id="val-hsc">80</span>
+                        </label>
+                        <input name="hsc_p" type="range" min="0" max="100" value="80" oninput="document.getElementById('val-hsc').innerText=this.value">
+                    </div>
+                    <div class="field">
+                        <label>Nilai degree / sarjana 
+                            <span class="tooltip-icon" data-tooltip="IPK atau nilai rata-rata kuliah S1">?</span>
+                            <span class="slider-value" id="val-degree">75</span>
+                        </label>
+                        <input name="degree_p" type="range" min="0" max="100" value="75" oninput="document.getElementById('val-degree').innerText=this.value">
+                    </div>
+                    <div class="field">
+                        <label>Pengalaman kerja <span class="tooltip-icon" data-tooltip="Apakah kamu sudah punya pengalaman kerja?">?</span></label>
+                        <select name="workex">
+                            <option value="Yes">Ada</option>
+                            <option value="No">Belum</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Skor tes <span class="tooltip-icon" data-tooltip="Skor tes kemampuan (misal: TPA/TOEFL)">?</span>
+                            <span class="slider-value" id="val-etest">75</span>
+                        </label>
+                        <input name="etest_p" type="range" min="0" max="100" value="75" oninput="document.getElementById('val-etest').innerText=this.value">
+                    </div>
+                    <div class="field">
+                        <label>Nilai MBA / manajemen 
+                            <span class="tooltip-icon" data-tooltip="Nilai khusus untuk mata kuliah manajemen">?</span>
+                            <span class="slider-value" id="val-mba">70</span>
+                        </label>
+                        <input name="mba_p" type="range" min="0" max="100" value="70" oninput="document.getElementById('val-mba').innerText=this.value">
+                    </div>
+                    
+                    <div class="field">
+                        <label>Spesialisasi</label>
+                        <select name="specialisation">
+                            <option value="Mkt&Fin">Marketing & Finance</option>
+                            <option value="Mkt&HR">Marketing & HR</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Jenis degree</label>
+                        <select name="degree_t">
+                            <option value="Sci&Tech">Science & Technology</option>
+                            <option value="Comm&Mgmt">Commerce & Management</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="field full">
+                        <label>Jurusan HSC</label>
+                        <select name="hsc_s">
+                            <option value="Science">Science</option>
+                            <option value="Commerce">Commerce</option>
+                            <option value="Arts">Arts</option>
+                        </select>
+                    </div>
+                    
+                    <div class="field full">
+                        <div class="btn-group">
+                            <button class="btn btn-outline" type="button" id="resetBtn">Reset</button>
+                            <button class="btn" type="submit" id="submitBtn">Prediksi Sekarang →</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <div class="status" id="status">Siap menerima input.</div>
+        </section>
+
+        <aside class="card result" id="resultCard">
+            <h2>Hasil prediksi</h2>
+            <div class="sub">Probabilitas model berdasarkan data pelatihan.</div>
+            
+            <div class="circle" id="circle">
+                <div>
+                    <div class="percent" id="percent">—%</div>
+                    <div class="small">placement score</div>
+                </div>
+            </div>
+            
+            <div class="category" id="category">Menunggu analisis</div>
+            
+            <div class="chart-container" id="chartContainer">
+                <canvas id="radarChart"></canvas>
+            </div>
+
+            <div class="tips">
+                <h3>Rekomendasi</h3>
+                <ul id="tips"><li>Isi profil lalu lakukan prediksi.</li></ul>
+            </div>
+            
+            <div class="note">Dataset berisi 215 kandidat. Hasil bukan jaminan diterima kerja.</div>
+            
+            <button class="btn btn-download" id="downloadBtn" onclick="downloadResult()">⬇ Simpan Hasil (PNG)</button>
+        </aside>
+    </main>
+
+    <script>
+        // --- DARK MODE PERSISTEN ---
+        const themeToggleBtn = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+        
+        function applyTheme(isDark) {
+            if (isDark) {
+                document.body.setAttribute('data-theme', 'dark');
+                themeIcon.innerText = '☀️';
+                themeText.innerText = 'Light Mode';
+            } else {
+                document.body.removeAttribute('data-theme');
+                themeIcon.innerText = '🌙';
+                themeText.innerText = 'Dark Mode';
+            }
+            if (radarChartInstance && lastData) renderRadarChart(lastData);
+        }
+
+        function toggleTheme() {
+            const isDark = !document.body.hasAttribute('data-theme');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            applyTheme(isDark);
+        }
+
+        if (localStorage.getItem('theme') === 'dark') {
+            applyTheme(true);
+        }
+
+        // --- LOGIKA UTAMA ---
+        const form = document.getElementById('form');
+        const statusEl = document.getElementById('status');
+        const submitBtn = document.getElementById('submitBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const percentEl = document.getElementById('percent');
+        const circleEl = document.getElementById('circle');
+        const categoryEl = document.getElementById('category');
+        const tipsEl = document.getElementById('tips');
+        const chartContainer = document.getElementById('chartContainer');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resultCard = document.getElementById('resultCard');
+        
+        let radarChartInstance = null;
+        let hasPredicted = false;
+        let lastData = null;
+
+        function animateValue(obj, start, end, duration) {
+            let startTimestamp = null;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                obj.innerHTML = Math.floor(progress * (end - start) + start) + '%';
+                if (progress < 1) window.requestAnimationFrame(step);
+                else obj.innerHTML = end + '%';
+            };
+            window.requestAnimationFrame(step);
+        }
+
+        function renderRadarChart(data) {
+            chartContainer.style.display = 'block';
+            if (radarChartInstance) radarChartInstance.destroy();
+
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            const isDark = document.body.hasAttribute('data-theme');
+            const gridColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+            const textColor = isDark ? '#94a3b8' : '#6b7890';
+
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['SSC', 'HSC', 'Degree', 'Skor Tes', 'MBA'],
+                    datasets: [{
+                        label: 'Skor Kandidat',
+                        data: [data.ssc_p, data.hsc_p, data.degree_p, data.etest_p, data.mba_p],
+                        backgroundColor: 'rgba(37, 99, 235, 0.2)',
+                        borderColor: 'rgba(37, 99, 235, 1)',
+                        pointBackgroundColor: 'rgba(37, 99, 235, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 100, ticks: { display: false }, grid: { color: gridColor }, angleLines: { color: gridColor }, pointLabels: { color: textColor, font: { size: 11, weight: 'bold' } } } }, plugins: { legend: { display: false } } }
+            });
+        }
+
+        // Fungsi Prediksi (Hanya dipanggil saat submit)
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = 'Menghitung<span class="loading-dots"></span>';
+            statusEl.textContent = 'Menghubungi model...';
+
+            const fd = new FormData(form);
+            const data = {};
+            for (const [k, v] of fd.entries()) {
+                data[k] = ['workex', 'specialisation', 'degree_t', 'hsc_s'].includes(k) ? v : Number(v);
+            }
+            lastData = data;
+
+            try {
+                const r = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const o = await r.json();
+                
+                if (!r.ok) throw new Error(o.detail || 'Prediksi gagal');
+                
+                let p = o.probability;
+                animateValue(percentEl, 0, p, 1000);
+                circleEl.style.background = `conic-gradient(var(--blue) ${p * 3.6}deg, rgba(0,0,0,0.05) 0deg)`;
+
+                categoryEl.textContent = o.category;
+                if (p >= 70) {
+                    categoryEl.style.color = 'var(--success)';
+                    percentEl.style.color = 'var(--success)';
+                    circleEl.style.background = `conic-gradient(var(--success) ${p * 3.6}deg, rgba(0,0,0,0.05) 0deg)`;
+                    confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 }, colors: ['#10b981', '#2563eb', '#f59e0b'] });
+                } else if (p <= 40) {
+                    categoryEl.style.color = 'var(--danger)';
+                    percentEl.style.color = 'var(--danger)';
+                    circleEl.style.background = `conic-gradient(var(--danger) ${p * 3.6}deg, rgba(0,0,0,0.05) 0deg)`;
+                } else {
+                    categoryEl.style.color = 'var(--blue)';
+                    percentEl.style.color = 'var(--blue)';
+                }
+
+                tipsEl.innerHTML = o.tips.map(t => `<li>${t}</li>`).join('');
+                renderRadarChart(data);
+                
+                statusEl.textContent = 'Prediksi selesai.';
+                hasPredicted = true;
+                downloadBtn.style.display = 'block';
+                
+            } catch (err) {
+                statusEl.textContent = err.message;
+                categoryEl.textContent = 'Gagal Memprediksi';
+                categoryEl.style.color = 'var(--danger)';
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = 'Prediksi Sekarang →';
+            }
+        });
+
+        // Fungsi Reset
+        resetBtn.addEventListener('click', () => {
+            resultCard.classList.add('fade-out');
+            
+            setTimeout(() => {
+                form.reset();
+                document.getElementById('val-ssc').innerText = '80';
+                document.getElementById('val-hsc').innerText = '80';
+                document.getElementById('val-degree').innerText = '75';
+                document.getElementById('val-etest').innerText = '75';
+                document.getElementById('val-mba').innerText = '70';
+                
+                percentEl.innerText = '—%';
+                percentEl.style.color = 'var(--text)';
+                categoryEl.innerText = 'Menunggu analisis';
+                categoryEl.style.color = 'var(--text)';
+                circleEl.style.background = `conic-gradient(var(--blue) 0deg, rgba(0,0,0,0.05) 0deg)`;
+                tipsEl.innerHTML = '<li>Isi profil lalu lakukan prediksi.</li>';
+                chartContainer.style.display = 'none';
+                downloadBtn.style.display = 'none';
+                statusEl.textContent = 'Form telah direset.';
+                
+                hasPredicted = false;
+                lastData = null;
+                
+                resultCard.classList.remove('fade-out');
+            }, 400);
+        });
+
+        // Fungsi Download (Sama seperti sebelumnya, tidak diubah)
+        function downloadResult() {
+            if (!hasPredicted) return;
+            statusEl.textContent = 'Menyiapkan gambar...';
+            const originalBtnText = downloadBtn.innerText;
+            downloadBtn.innerText = 'Memproses...';
+            downloadBtn.disabled = true;
+
+            const originalBg = resultCard.style.background;
+            const originalBackdrop = resultCard.style.backdropFilter;
+            const originalBorder = resultCard.style.border;
+            const originalColor = resultCard.style.color;
+
+            const isDark = document.body.hasAttribute('data-theme');
+            resultCard.style.background = isDark ? '#171c36' : '#ffffff';
+            resultCard.style.backdropFilter = 'none';
+            resultCard.style.border = isDark ? '1px solid #283058' : '1px solid #e3e7f3';
+            resultCard.style.color = isDark ? '#eceffd' : '#1c2340';
+            resultCard.style.padding = '30px';
+
+            html2canvas(resultCard, {
+                backgroundColor: isDark ? '#171c36' : '#ffffff',
+                scale: 2, 
+                useCORS: true,
+                logging: false
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `Hasil_Prediksi_${new Date().getTime()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                statusEl.textContent = 'Gambar berhasil diunduh!';
+            }).catch(err => {
+                console.error(err);
+                statusEl.textContent = 'Gagal mengunduh gambar.';
+            }).finally(() => {
+                resultCard.style.background = originalBg;
+                resultCard.style.backdropFilter = originalBackdrop;
+                resultCard.style.border = originalBorder;
+                resultCard.style.color = originalColor;
+                resultCard.style.padding = '25px';
+                downloadBtn.innerText = originalBtnText;
+                downloadBtn.disabled = false;
+            });
+        }
+    </script>
+</body>
+</html>
